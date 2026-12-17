@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Growth Technologies – WhatsApp Assistant for Clinics (MVP)</title>
+<style>
+:root{--ink:#0f2a2e;--muted:#4d6468;--bg:#f3f7f7;--card:#fff;--line:#d5e1e2;--green:#1b8a4b;--amber:#e39b2d;--bot:#e6f2ec;--me:#d8ecf5}
+@media (prefers-color-scheme:dark){:root{--ink:#e8f1f1;--muted:#9bb3b6;--bg:#0c1b1e;--card:#12282c;--line:#254046;--green:#3fc77a;--amber:#f0b04a;--bot:#173a2c;--me:#17364a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 28px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 14px;max-width:16em;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.5rem;margin:0 0 6px}
+p.lead{color:var(--muted);max-width:40em;margin:0}
+section{padding:34px 0;border-top:1px solid var(--line)}
+.demo{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:20px}
+@media(max-width:760px){.demo{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ph{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:600}
+#log{height:320px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:8px 12px;border-radius:12px;white-space:pre-wrap}
+.m.bot{background:var(--bot);align-self:flex-start}
+.m.me{background:var(--me);align-self:flex-end}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 0}
+button,select,input{font:inherit;color:inherit}
+.chip,.send{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip:hover,.send:hover{border-color:var(--green)}
+.row{display:flex;gap:8px;padding:12px 14px}
+input[type=text]{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.send{background:var(--green);color:#fff;border-color:var(--green);border-radius:8px;padding:8px 16px;font-weight:600}
+select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.stats{display:flex;gap:18px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.stats b{display:block;font-size:1.5rem}
+.stats span{color:var(--muted);font-size:.85rem}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.plan{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.plan.hot{border:2px solid var(--green)}
+.price{font-size:1.7rem;font-weight:800}
+.plan ul{padding-left:18px;margin:10px 0 0;color:var(--muted)}
+.tl{margin-top:18px;border-left:3px solid var(--green);padding-left:18px}
+.tl div{margin-bottom:14px}
+.tl strong{display:block}
+.note{font-size:.88rem;color:var(--muted);margin-top:14px}
+footer{padding:28px 0 48px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Never miss a patient enquiry on WhatsApp again.</h1>
+  <p class="lead">AI Growth Technologies builds a WhatsApp assistant for Hyderabad clinics. It answers questions in Telugu, Hindi and English, books appointments, and records every lead. This is the working MVP demo.</p>
+</header>
+
+<section id="demo">
+  <h2>Try the assistant</h2>
+  <p class="lead">Demo clinic: Sunrise Family Clinic. Replies here are rule-based, so the demo works offline with no API key. The live product would add an LLM that answers from each clinic’s own documents.</p>
+  <div class="demo">
+    <div class="panel">
+      <div class="ph"><span>Sunrise Family Clinic</span>
+        <label>Language <select id="lang" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिंदी</option></select></label></div>
+      <div id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <div class="row"><input type="text" id="msg" placeholder="Type a message" aria-label="Message"><button class="send" id="send">Send</button></div>
+    </div>
+    <div class="panel">
+      <div class="ph">Clinic dashboard</div>
+      <div class="stats"><div><b id="sEnq">0</b><span>Enquiries handled</span></div><div><b id="sBook">0</b><span>Bookings</span></div></div>
+      <table><thead><tr><th>Patient</th><th>Slot</th></tr></thead><tbody id="leads"><tr><td colspan="2" style="color:var(--muted)">No bookings yet. Book one in the chat.</td></tr></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Pricing (proposed assumptions)</h2>
+  <div class="plans">
+    <div class="plan"><div>Basic</div><div class="price">₹999<small>/month</small></div><ul><li>FAQ answers</li><li>Lead capture</li><li>1 language</li></ul></div>
+    <div class="plan hot"><div>Professional</div><div class="price">₹4,999<small>/month</small></div><ul><li>Appointment booking and reminders</li><li>3 languages</li><li>Dashboard</li></ul></div>
+    <div class="plan"><div>Enterprise</div><div class="price">₹19,999<small>/month</small></div><ul><li>Multiple branches</li><li>Custom workflows</li><li>Priority support</li></ul></div>
+  </div>
+  <p class="note">Prices are assumptions to test with real customers, not confirmed sales.</p>
+</section>
+
+<section id="plan">
+  <h2>90-day launch plan</h2>
+  <div class="tl">
+    <div><strong>Weeks 1–2: Validate</strong>Interview 20 clinic and institute owners. Offer free pilots to 3.</div>
+    <div><strong>Weeks 3–6: Build</strong>Ship the WhatsApp assistant, booking flow and dashboard for the pilot clinics.</div>
+    <div><strong>Weeks 7–8: Pilot</strong>Measure enquiries handled, bookings made and hours saved. Fix what breaks.</div>
+    <div><strong>Weeks 9–12: Charge</strong>Convert pilots to paid plans. Target 5–10 paying customers, a demo video and a case study.</div>
+  </div>
+  <p class="note">Next: approach angels and incubators once there are 25–50 customers and real revenue data. Funding and returns are never guaranteed.</p>
+</section>
+
+<footer>Built by Gundluru Rajasekhar · gundlururajashekar786@gmail.com · <a href="https://github.com/Gundlururajasekhar" style="color:inherit">GitHub</a></footer>
+</div>
+
+<script>
+var T={
+en:{hi:"Hello! Welcome to Sunrise Family Clinic. I can share timings, fees and book an appointment. How can I help?",
+ timing:"We are open Monday to Saturday, 9 AM to 8 PM. Sunday closed.",fees:"General consultation is ₹300. Follow-up within 7 days is free.",
+ book:"Sure. What is the patient’s name?",slot:"Thanks, {n}. Choose a slot:",done:"Booked: {n}, {s}. You will get a reminder on WhatsApp.",
+ other:"I can help with timings, fees and appointments. Try one of the buttons below.",chips:["Timings","Fees","Book appointment"],slots:["Today 5 PM","Tomorrow 10 AM","Tomorrow 6 PM"]},
+te:{hi:"నమస్కారం! సన్‌రైజ్ ఫ్యామిలీ క్లినిక్‌కు స్వాగతం. సమయాలు, ఫీజులు చెప్పగలను, అపాయింట్‌మెంట్ బుక్ చేయగలను. ఎలా సహాయం చేయాలి?",
+ timing:"సోమవారం నుండి శనివారం వరకు ఉదయం 9 నుండి రాత్రి 8 వరకు తెరిచి ఉంటుంది. ఆదివారం సెలవు.",fees:"సాధారణ సంప్రదింపు ఫీజు ₹300. 7 రోజుల్లో ఫాలో-అప్ ఉచితం.",
+ book:"సరే. రోగి పేరు చెప్పండి?",slot:"ధన్యవాదాలు, {n}. స్లాట్ ఎంచుకోండి:",done:"బుక్ అయింది: {n}, {s}. వాట్సాప్‌లో రిమైండర్ వస్తుంది.",
+ other:"సమయాలు, ఫీజులు, అపాయింట్‌మెంట్ గురించి సహాయం చేయగలను. కింది బటన్లు ప్రయత్నించండి.",chips:["సమయాలు","ఫీజులు","అపాయింట్‌మెంట్"],slots:["ఈరోజు సాయంత్రం 5","రేపు ఉదయం 10","రేపు సాయంత్రం 6"]},
+hi:{hi:"नमस्ते! सनराइज फैमिली क्लिनिक में आपका स्वागत है। मैं समय, फीस बता सकता हूँ और अपॉइंटमेंट बुक कर सकता हूँ। कैसे मदद करूँ?",
+ timing:"सोमवार से शनिवार, सुबह 9 से रात 8 बजे तक खुला। रविवार बंद।",fees:"सामान्य परामर्श फीस ₹300 है। 7 दिनों में फॉलो-अप मुफ्त है।",
+ book:"ज़रूर। मरीज़ का नाम बताइए?",slot:"धन्यवाद, {n}। स्लॉट चुनिए:",done:"बुक हो गया: {n}, {s}। व्हाट्सएप पर रिमाइंडर मिलेगा।",
+ other:"मैं समय, फीस और अपॉइंटमेंट में मदद कर सकता हूँ। नीचे दिए बटन आज़माइए।",chips:["समय","फीस","अपॉइंटमेंट"],slots:["आज शाम 5","कल सुबह 10","कल शाम 6"]}
+};
+var lang="en",state="idle",name="",enq=0,book=0;
+var log=document.getElementById("log"),chips=document.getElementById("chips"),msg=document.getElementById("msg");
+function add(t,who){var d=document.createElement("div");d.className="m "+who;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function setChips(list,fn){chips.innerHTML="";list.forEach(function(x,i){var b=document.createElement("button");b.className="chip";b.textContent=x;b.onclick=function(){fn(x,i)};chips.appendChild(b)})}
+function menu(){state="idle";setChips(T[lang].chips,function(x,i){handle(x,i)})}
+function reply(t){enq++;document.getElementById("sEnq").textContent=enq;add(t,"bot")}
+function handle(text,idx){
+  var L=T[lang];add(text,"me");
+  if(state==="name"){name=text;state="slot";reply(L.slot.replace("{n}",name));setChips(L.slots,function(s){pick(s)});return}
+  var t=text.toLowerCase(),i=idx;
+  if(i===undefined){
+    if(/time|open|hour|సమయ|समय/.test(t))i=0;else if(/fee|cost|price|ఫీజ|फीस/.test(t))i=1;else if(/book|appoint|అపాయింట్|अपॉइंट/.test(t))i=2;}
+  if(i===0){reply(L.timing);menu()}
+  else if(i===1){reply(L.fees);menu()}
+  else if(i===2){state="name";chips.innerHTML="";reply(L.book)}
+  else{reply(L.other);menu()}
+}
+function pick(s){
+  add(s,"me");reply(T[lang].done.replace("{n}",name).replace("{s}",s));book++;
+  document.getElementById("sBook").textContent=book;
+  var tb=document.getElementById("leads");if(book===1)tb.innerHTML="";
+  var tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td");
+  a.textContent=name;b.textContent=s;tr.appendChild(a);tr.appendChild(b);tb.appendChild(tr);menu();
+}
+function start(){log.innerHTML="";state="idle";add(T[lang].hi,"bot");menu()}
+document.getElementById("lang").onchange=function(e){lang=e.target.value;start()};
+document.getElementById("send").onclick=function(){var v=msg.value.trim();if(v){msg.value="";handle(v)}};
+msg.onkeydown=function(e){if(e.key==="Enter")document.getElementById("send").click()};
+start();
+</script>
+</body>
+</html>
